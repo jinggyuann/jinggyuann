@@ -1,0 +1,39 @@
+name: Refresh GitHub stats
+
+# Redraws assets/stats.svg once a day from live GitHub numbers.
+
+on:
+  schedule:
+    - cron: "23 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sky
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Draw the stats strip
+        env:
+            GH_TOKEN: ${{ github.token }}
+        run: python3 tools/stats.py "${{ github.repository_owner }}"
+
+      - name: Commit if the numbers changed
+        run: |
+            git add assets/stats.svg
+            if git diff --cached --quiet; then
+                echo "No change."
+                exit 0
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Stats: daily refresh"
+            git pull --rebase
+            git push

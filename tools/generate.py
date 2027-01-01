@@ -172,7 +172,7 @@ F57 = {  # caps, 5x7
     "4": "#...#|#...#|#...#|#####|....#|....#|....#", "5": "#####|#....|#....|####.|....#|....#|####.",
     "6": ".###.|#....|#....|####.|#...#|#...#|.###.", "7": "#####|....#|...#.|..#..|..#..|..#..|..#..",
     "8": ".###.|#...#|#...#|.###.|#...#|#...#|.###.", "9": ".###.|#...#|#...#|.####|....#|....#|.###.",
-    ".": ".|.|.|.|.|.|#", "-": "...|...|...|###|...|...|...", " ": "..|..|..|..|..|..|..",
+    ",": "..|..|..|..|..|.#|#.", ".": ".|.|.|.|.|.|#", "-": "...|...|...|###|...|...|...", " ": "..|..|..|..|..|..|..",
 }
 BOLD = {  # caps for signs: two pixel stems, 6x7. Missing ones are smeared from F57
     "M": "##...##|###.###|#######|##.#.##|##...##|##...##|##...##",
@@ -204,7 +204,7 @@ F35 = {
     "J": "..#|..#|..#|#.#|.#.", "K": "#.#|#.#|##.|#.#|#.#", "M": "#...#|##.##|#.#.#|#...#|#...#",
     "N": "#..#|##.#|#.##|#..#|#..#", "O": ".#.|#.#|#.#|#.#|.#.", "P": "##.|#.#|##.|#..|#..",
     "R": "##.|#.#|##.|#.#|#.#", "S": ".##|#..|.#.|..#|##.", "T": "###|.#.|.#.|.#.|.#.", "V": "#.#|#.#|#.#|#.#|.#.",
-    "W": "#...#|#...#|#.#.#|##.##|#...#", "X": "#.#|#.#|.#.|#.#|#.#", "Y": "#.#|#.#|.#.|.#.|.#.", ".": ".|.|.|.|#",
+    "W": "#...#|#...#|#.#.#|##.##|#...#", "X": "#.#|#.#|.#.|#.#|#.#", "Y": "#.#|#.#|.#.|.#.|.#.", ".": ".|.|.|.|#", ",": "..|..|..|.#|#.",
     "L": "#..|#..|#..|#..|###", "U": "#.#|#.#|#.#|#.#|###", "Q": ".##.|#..#|#..#|#.#.|.#.#",
     "F": "###|#..|##.|#..|#..", "Z": "###|..#|.#.|#..|###", "/": "..#|..#|.#.|#..|#..",
     " ": "..|..|..|..|..",
@@ -1390,6 +1390,57 @@ def inventory(names=None, per_row=6):
     gl = G(glow(x0, 15, 15, 14, "#ffb050", 0.55), "br")
     body = c.svg() + G(gl, "sel") + items + G(G(sel.svg(), "", "%d 1" % (x0 - 14)), "sel")
     return wrap(W, H, 840, css, body, "Inventory: " + ", ".join(nm.title() for nm, _, _ in chosen))
+
+
+GEM = ["..kkk..", ".kWGGk.", "kWGGGgk", "kGGGggk", ".kGggk.", "..kgk..", "...k..."]
+GEM_PALS = [{"W": "#e8fbff", "G": "#6ab4e8", "g": "#3f7fc0"},
+            {"W": "#f4ffd0", "G": "#8fd36a", "g": "#4f9a50"},
+            {"W": "#fff0e0", "G": "#f08aa0", "g": "#c05a80"}]
+
+
+def stats(tiles):
+    """A scoreboard in the same wood as the tool shelf. tiles: [(number, label), ...], up to three."""
+    n = len(tiles)
+    W, H, tw, k = 280, 31, 88, INK
+    c = Canvas(W, H)
+    wd, wh, wk = "#6e4046", "#a8664c", "#472d42"
+    c.rect(0, 2, W, H - 4, k)
+    c.rect(1, 1, W - 2, H - 2, k)
+    c.rect(2, 0, W - 4, H, k)
+    c.rect(2, 2, W - 4, H - 4, wd)
+    c.rect(2, 2, W - 4, 1, wh)
+    c.rect(2, H - 4, W - 4, 2, wk)
+    rnd = random.Random(5)
+    for y in (12, 22):
+        c.rect(2, y, W - 4, 1, "#5c343f")
+    for _ in range(40):
+        x, y = rnd.randrange(4, W - 12), rnd.randrange(4, H - 5)
+        c.rect(x, y, rnd.randrange(3, 9), 1, rnd.choice((wk, "#7f4c4b", "#5c343f")))
+    gap = (W - n * tw) // (n + 1)
+    gems, css = "", ""
+    for i, (number, label) in enumerate(tiles):
+        x0 = gap + i * (tw + gap)
+        c.rect(x0, 4, tw, 23, k)
+        c.rect(x0 + 1, 5, tw - 2, 21, "#2b2042")
+        for y in range(5, 26):
+            for x in range(x0 + 1, x0 + tw - 1):
+                d = math.hypot((x - x0 - tw / 2) / 3.2, y - 12) / 5.5 + (dith(x, y) - 0.5) * 0.8
+                c.set(x, y, ["#5a4470", "#46345c", "#35284c", "#2b2042"][max(0, min(3, int(d)))])
+        c.rect(x0 + 1, 5, tw - 2, 1, "#1a1430")
+        c.rect(x0 + 1, 25, tw - 2, 1, "#75507a")
+        num = "{:,}".format(number) if isinstance(number, int) else str(number)
+        nw = text_w(num, "bold")
+        nx = x0 + (tw - nw - 10) // 2 + 10
+        text(c, nx + 1, 9, num, "bold", k)
+        text(c, nx, 8, num, "bold", CREAM)
+        lw = text_w(label, F35)
+        text(c, x0 + (tw - lw) // 2, 18, label, F35, GOLD)
+        p2 = dict(GEM_PALS[i % len(GEM_PALS)])
+        p2["k"] = k
+        gems += G(G(sprite(GEM, p2), "gm", style="animation-delay:-%.1fs" % (i * 1.1)), "", "%d 8" % (nx - 10))
+    css += "@keyframes gm{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}.gm{animation:gm 3.3s steps(2) infinite}"
+    title = "GitHub stats: " + ", ".join("%s %s" % (t[0], t[1].lower()) for t in tiles)
+    return wrap(W, H, 840, css, c.svg() + gems, title)
 
 
 # -------------------------------------------------------------------- write ---
