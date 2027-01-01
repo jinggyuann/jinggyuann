@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://jingyuan.me"><img src="assets/banner-day.svg" width="840" alt="Jing Yuan. I see it, I like it, I build it, I run it."></a>
+  <a href="https://jingyuan.me"><img src="assets/banner-night.svg" width="840" alt="Jing Yuan. I see it, I like it, I build it, I run it."></a>
 </p>
 
 <p align="center">
