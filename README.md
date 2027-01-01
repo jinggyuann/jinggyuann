@@ -22,3 +22,7 @@
 <p align="center">
   <img src="assets/inventory.svg" width="840" alt="Python, JavaScript, Java, SQL, HTML/CSS, Next.js, Vue.js, MongoDB, AWS, CI/CD, Claude API">
 </p>
+
+<p align="center">
+  <img src="assets/stats.svg" width="840" alt="GitHub contributions and project numbers: 500 campers tracked, 200+ members verified, 100+ Jobxy workers">
+</p>
