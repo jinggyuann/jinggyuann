@@ -1,0 +1,40 @@
+name: Sky follows Singapore time
+
+# Swaps the banner in README.md between dawn, day, dusk and night
+# so the scene matches the real time in Singapore (UTC+8).
+# It only commits when the phase actually changes, about four times a day.
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sky
+  cancel-in-progress: false
+
+jobs:
+  sky:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick the phase for the current time in Singapore
+        run: |
+            phase=$(bash tools/phase.sh "$(TZ=Asia/Singapore date +%H%M)")
+            sed -i -E "s/banner-(dawn|day|dusk|night)\.svg/banner-${phase}.svg/" README.md
+            echo "phase=$phase" >> "$GITHUB_ENV"
+
+      - name: Commit if the sky changed
+        run: |
+            if git diff --quiet; then
+                echo "Still $phase, nothing to do."
+                exit 0
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -am "Sky: $phase in Singapore"
+            git push
