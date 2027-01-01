@@ -1,9 +1,12 @@
-"""Draws assets/stats.svg from live GitHub numbers. Run from the repo root.
+"""Draws assets/stats.svg. Run from the repo root.
 
     GH_TOKEN=... python3 tools/stats.py [login]
 
-The numbers are what anyone visiting the profile can see. Private work is
-counted only when "Include private contributions on my profile" is switched on.
+The first tile is live: total GitHub contributions, as anyone visiting the
+profile sees them. Private work is counted because "Private contributions" is
+switched on in the profile's contribution settings.
+
+The other tiles are fixed numbers from the projects. Edit IMPACT when one changes.
 """
 import datetime
 import json
@@ -14,6 +17,13 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate as G
 
+# (number, label). Labels fit up to about 16 letters.
+IMPACT = [
+    ("500", "CAMPERS TRACKED"),    # ICON Camp 2026 dashboard
+    ("200+", "MEMBERS VERIFIED"),  # Whitehats verify bot
+    ("100+", "JOBXY WORKERS"),     # Jobxy beta
+]
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUERY = """
 query($login: String!, $from: DateTime!, $to: DateTime!) {
@@ -22,7 +32,6 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
         contributionsCollection(from: $from, to: $to) {
             contributionCalendar {
                 totalContributions
-                weeks { contributionDays { contributionCount } }
             }
         }
     }
@@ -50,7 +59,6 @@ def main():
     recent = ask(login, year_ago, now)
     calendar = recent["contributionsCollection"]["contributionCalendar"]
     past_year = calendar["totalContributions"]
-    active_days = sum(1 for week in calendar["weeks"] for day in week["contributionDays"] if day["contributionCount"] > 0)
 
     # GitHub answers one year at a time, so walk back to the year the account was made.
     total = past_year
@@ -61,10 +69,10 @@ def main():
         total += ask(login, start, end)["contributionsCollection"]["contributionCalendar"]["totalContributions"]
         end = start
 
-    svg = G.stats([(total, "TOTAL CONTRIBUTIONS"), (past_year, "IN THE PAST YEAR"), (active_days, "ACTIVE DAYS, PAST YEAR")])
+    svg = G.stats([(total, "CONTRIBUTIONS")] + IMPACT)
     with open(os.path.join(ROOT, "assets", "stats.svg"), "w") as fh:
         fh.write(svg)
-    print("total %d, past year %d, active days %d" % (total, past_year, active_days))
+    print("total %d, past year %d" % (total, past_year))
 
 
 if __name__ == "__main__":
